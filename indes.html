@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KLI-Kalkylator™</title>
+</head>
+<body style="font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin:0; padding:24px; background:#fafafa;">
+  <main style="max-width:820px; margin:0 auto;">
+    <div style="padding:18px; border:1px solid #ddd; border-radius:14px; background:#fff;">
+      <h1 style="margin:0 0 8px 0;">KLI-Kalkylator™</h1>
+      <p style="margin:0 0 14px 0; color:#333;">
+        Fyll i och få <strong>KLI-poäng</strong> + <strong>diagnos</strong>. (Satir. Men obehagligt användbar.)
+      </p>
+
+      <div style="display:grid; gap:12px;">
+        <label>
+          <strong>Antal ord (valfritt):</strong><br/>
+          <input id="wordCount" type="number" min="0" placeholder="t.ex. 180"
+            style="width:100%; padding:10px; border:1px solid #ccc; border-radius:10px;">
+        </label>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>1) Buzzword-täthet (BT)</strong> (max 25p)</legend>
+          <label><input type="radio" name="bt" value="5" checked> 0–2 buzzwords / 100 ord (5p)</label><br/>
+          <label><input type="radio" name="bt" value="15"> 3–5 buzzwords / 100 ord (15p)</label><br/>
+          <label><input type="radio" name="bt" value="25"> 6+ buzzwords / 100 ord (25p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>2) PAUS</strong> (max 20p)</legend>
+          <label><input type="radio" name="paus" value="0" checked> Nej (0p)</label><br/>
+          <label><input type="radio" name="paus" value="10"> Ja, krystad (10p)</label><br/>
+          <label><input type="radio" name="paus" value="20"> Ja, extremt krystad (20p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>3) RUA</strong> (max 15p)</legend>
+          <label><input type="radio" name="rua" value="0" checked> Normal text (0p)</label><br/>
+          <label><input type="radio" name="rua" value="10"> Överdriven luft (10p)</label><br/>
+          <label><input type="radio" name="rua" value="15"> Varje rad = halv mening (15p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>4) FÖ</strong> (max 15p)</legend>
+          <label><input type="radio" name="fo" value="0" checked> Nej (0p)</label><br/>
+          <label><input type="radio" name="fo" value="8"> Indirekt (8p)</label><br/>
+          <label><input type="radio" name="fo" value="15"> Explicit (15p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>5) CTA+</strong> (max 15p)</legend>
+          <label><input type="radio" name="cta" value="0" checked> Nej (0p)</label><br/>
+          <label><input type="radio" name="cta" value="8"> En fråga (8p)</label><br/>
+          <label><input type="radio" name="cta" value="15"> Fråga + uppmaning (15p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px solid #eee; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>6) BB</strong> (max 10p)</legend>
+          <label><input type="radio" name="bb" value="0" checked> Ingen / relevant bild (0p)</label><br/>
+          <label><input type="radio" name="bb" value="5"> Selfie i motljus (5p)</label><br/>
+          <label><input type="radio" name="bb" value="7"> Armar i kors (7p)</label><br/>
+          <label><input type="radio" name="bb" value="10"> Suddig kaffekopp/laptop (10p)</label>
+        </fieldset>
+
+        <fieldset style="border:1px dashed #ddd; border-radius:12px; padding:12px;">
+          <legend style="padding:0 6px;"><strong>Bonus: Symtomcheck</strong> (+3p per kryss, max +15p)</legend>
+          <label><input class="symptom" type="checkbox" value="3"> “Jag vill dela något personligt…”</label><br/>
+          <label><input class="symptom" type="checkbox" value="3"> “Det här fick mig att reflektera”</label><br/>
+          <label><input class="symptom" type="checkbox" value="3"> “Nu mer än någonsin”</label><br/>
+          <label><input class="symptom" type="checkbox" value="3"> “Tacksam för resan”</label><br/>
+          <label><input class="symptom" type="checkbox" value="3"> 5+ hashtags</label>
+        </fieldset>
+
+        <button id="calcBtn" type="button"
+          style="padding:12px 14px; border:0; border-radius:12px; cursor:pointer;">
+          Räkna ut KLI
+        </button>
+
+        <section id="result" style="display:none; padding:14px; border-radius:12px; border:1px solid #ddd; background:#fff;">
+          <h2 style="margin:0 0 8px 0; font-size:1.2rem;">Resultat</h2>
+          <div style="font-size:1.05rem;"><strong>KLI:</strong> <span id="score">0</span></div>
+          <div style="margin-top:10px;"><strong>Diagnos:</strong>
+            <div id="diagnosis" style="margin-top:6px;"></div>
+          </div>
+          <div id="details" style="margin-top:10px; color:#666; font-size:0.95em;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<script>
+(function() {
+  function getRadioValue(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? parseInt(el.value, 10) : 0;
+  }
+  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+  const diagnoses = [
+    {min:0, max:19, title:"Ren text – ingen smitta", text:"Du skriver som en människa. Risk: låg räckvidd. Styrka: självkänsla."},
+    {min:20, max:39, title:"Mild LinkedIn-accent", text:"Lite buzz, men fortfarande begripligt. Du kan räddas med färre CTA-frågor."},
+    {min:40, max:59, title:"Klyschig men funktionell", text:"Du har fått smak på “insikter” och “resan”. Likes från folk som nickar."},
+    {min:60, max:79, title:"Akut LinkedIn-syndrom", text:"Doft av konferensfika och förändringsledning. Sannolikt: “Vad tänker ni?”"},
+    {min:80, max:1000000, title:"Full LinkedIn-kollaps (KLI-5)", text:"Bild: motljus. Slutrad: “Låt oss prata.” Rekommenderas: en vanlig mening."}
+  ];
+
+  const funLines = [
+    "Inlägget är {air}% luft, {mind}% mindset och {grat}% tacksamhet.",
+    "Du har radbrutit så hårt att grammatiken tog en kaffepaus.",
+    "100% kompatibelt med en keynote-slide och 0% kompatibelt med verkligheten.",
+    "Din CTA ropar in i skogen och får “Håller med!” tillbaka.",
+    "Buzzwordsen jobbar övertid. Innehållet är på deltidskontrakt.",
+    "Du är en radbrytning från att börja skriva i versaler.",
+    "Stolt men ödmjuk-nivån är mätbar från rymden.",
+    "Det är inte ett inlägg. Det är en stämning.",
+    "Det här kommer delas av någon som skriver “Så viktigt!”",
+    "Varning: Kan framkalla spontana ‘insikter’."
+  ];
+
+  function pickDiagnosis(score) {
+    return diagnoses.find(d => score >= d.min && score <= d.max) || diagnoses[diagnoses.length - 1];
+  }
+
+  function renderFun(score) {
+    const air = clamp(Math.round(score * 0.9), 5, 95);
+    const mind = clamp(Math.round(score * 0.25), 0, 40);
+    const grat = clamp(Math.round(score * 0.18), 0, 30);
+    return funLines[Math.floor(Math.random() * funLines.length)]
+      .replace("{air}", air).replace("{mind}", mind).replace("{grat}", grat);
+  }
+
+  document.getElementById("calcBtn").addEventListener("click", function() {
+    const bt = getRadioValue("bt");
+    const paus = getRadioValue("paus");
+    const rua = getRadioValue("rua");
+    const fo = getRadioValue("fo");
+    const cta = getRadioValue("cta");
+    const bb = getRadioValue("bb");
+
+    const symptoms = Array.from(document.querySelectorAll(".symptom:checked"))
+      .reduce((sum, el) => sum + parseInt(el.value, 10), 0);
+    const bonus = Math.min(symptoms, 15);
+
+    const baseScore = bt + paus + rua + fo + cta + bb;
+    const total = baseScore + bonus;
+
+    const diag = pickDiagnosis(total);
+
+    document.getElementById("score").textContent = `${total} / 100${total > 100 ? "+" : ""}`;
+
+    document.getElementById("diagnosis").innerHTML =
+      `<div style="font-size:1.05em; margin-bottom:6px;"><strong>${diag.title}</strong></div>
+       <div>${diag.text}</div>
+       <div style="margin-top:10px; font-style:italic;">${renderFun(total)}</div>`;
+
+    const wc = parseInt((document.getElementById("wordCount").value || "0"), 10);
+    document.getElementById("details").textContent =
+      `Detaljer: Baspoäng ${baseScore} + Bonus ${bonus}` + (wc ? ` • Angivet antal ord: ${wc}` : "");
+
+    const res = document.getElementById("result");
+    res.style.display = "block";
+    res.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+})();
+</script>
+
+</body>
+</html>
